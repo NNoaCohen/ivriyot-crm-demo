@@ -159,7 +159,7 @@ function client(id) {
   const c = by(id);
   if (!c) return head("הכרטיס לא נמצא", "") + `<a class="pn-btn" href="#/clients">לכל הלקוחות</a>`;
   const course = isCourse(c), s = stage(c), b = (act, t, k = "pn-btn--ghost") => `<button class="pn-btn ${k}" data-act="${act}" data-id="${c.id}">${t}</button>`;
-  const st = [["נרשמה ושילמה", c.paid], ["הערכה נשלחה", c.kit], ["נקבע מפגש", c.meeting || c.met], ["המפגש התקיים", c.met], ["הדיסק חזר", c.back]];
+  const st = [["נרשמה ושילמה", c.paid, "הרשמה ותשלום"], ["הערכה נשלחה", c.kit, "שליחת ערכה"], ["נקבע מפגש", c.meeting || c.met, "קביעת מפגש"], ["המפגש התקיים", c.met, "מפגש סיכום"], [c.lostDisc ? "הדיסק לא חזר" : "הדיסק חזר", c.back, "החזרת הדיסק"]];
   const now = c.stop ? -1 : st.findIndex(([, v]) => !v);
   const next = !course ? "" : {
     new: ["מחכים שתמלא את הטופס ותשלם", b("transfer", "שילמה בהעברה") + b("phonepay", "תשלום בטלפון")],
@@ -174,7 +174,7 @@ function client(id) {
   const fact = (k, v) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : "");
   return `<a class="back" href="#/clients">${ico("back", 16)} לכל הלקוחות</a>
   <div class="cardhead"><span class="pn-avatar" aria-hidden="true">${esc(c.name[0])}</span><h1>${esc(c.name)}</h1>${pill(c)}<div class="do"><a class="pn-btn pn-btn--ghost" href="tel:${c.phone}" data-act="tel" dir="ltr">${esc(c.phone)}</a>${b("write", ico("mail", 16) + " לכתוב לה מייל")}</div></div>
-  ${course ? `<ol class="steps">${st.map(([t, v], i) => `<li class="${v ? "ok" : i === now ? "now" : ""}">${v ? "✓ " : ""}${t}</li>`).join("")}</ol><div class="next"><p>${esc(next[0])}</p><div class="do" style="margin:0">${next[1]}</div></div>` : ""}
+  ${course ? `<ol class="steps">${st.map(([t, v, todo], i) => `<li class="${v ? "ok" : i === now ? "now" : ""}">${v ? "✓ " + t : i === now ? "עכשיו: " + todo : todo}</li>`).join("")}</ol><div class="next"><p>${esc(next[0])}</p><div class="do" style="margin:0">${next[1]}</div></div>` : ""}
   <div class="cols"><div>
     <section class="pn-card"><div class="pn-card__h"><h2>פרטים</h2>${b("edit", "לערוך", "pn-btn--ghost pn-btn--small")}</div><dl class="facts">
       ${fact("טלפון", `<bdi>${esc(c.phone)}</bdi>`)}${fact("טלפון נוסף", esc(c.phone2))}${fact("מייל", `<bdi>${esc(c.email)}</bdi>`)}${fact("כתובת", esc([c.street, c.city].filter(Boolean).join(", ")))}${fact("קופה", esc(c.kupa))}${c.due ? fact("תאריך משוער", `${full(c.due)}, ${heb(c.due)}`) : ""}${fact("איך הגיעה", esc(c.from))}${fact("תגיות", c.tags.map((t) => `<span class="pn-pill">${esc(t)}</span>`).join(" "))}</dl></section>
