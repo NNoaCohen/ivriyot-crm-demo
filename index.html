@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ניהול לקוחות | הדמיה לעבריות</title>
+<link rel="icon" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="crm.css">
+</head>
+<body>
+<p class="demo">הדמיה. השמות והפרטים מומצאים, ושום מייל לא נשלח. אפשר ללחוץ על הכול. <button type="button" onclick="location.hash='';location.reload()">להתחיל מחדש</button></p>
+<div class="pn">
+  <aside class="pn-side">
+    <a href="#/today" class="pn-brand"><img src="logo.webp" alt="" class="pn-logo"><span class="pn-brand__name">עבריות</span></a>
+    <button type="button" class="pn-menu" data-act="menu" aria-label="תפריט" aria-expanded="false" aria-controls="nav"></button>
+    <nav id="nav" class="pn-nav" aria-label="ניהול לקוחות"></nav>
+  </aside>
+  <main id="main" class="pn-main" tabindex="-1"></main>
+</div>
+<dialog id="dlg" class="pn-dialog" aria-labelledby="dlg-h"></dialog>
+<div id="toasts" class="pn-toasts" role="status"></div>
+<noscript>כדי לראות את ההדמיה צריך להפעיל JavaScript בדפדפן.</noscript>
+<script src="mails.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
