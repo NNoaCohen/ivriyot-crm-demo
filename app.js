@@ -38,8 +38,8 @@ const paid = { paid: "אשראי" };
 const kit = (disc) => ({ ...paid, kit: day(-40), disc, log: [["הנחיות לקורס", day(-40)], ["ברוכה הבאה וקבלה", day(-42)]] });
 const met = (disc) => ({ ...kit(disc), met: day(-30) });
 const C = [
-  mk("הדס לדוגמה", "ירושלים", "מאוחדת", 130, { log: [["טופס ההרשמה", day(-3)]] }),
-  mk("אפרת דמיוני", "בית שמש", "כללית", 112, { log: [["טופס ההרשמה", day(0)]] }),
+  mk("הדס לדוגמה", "ירושלים", "מאוחדת", 130, { ...paid, log: [["ברוכה הבאה וקבלה", day(-2)]] }),
+  mk("אפרת דמיוני", "בית שמש", "כללית", 112, { ...paid, log: [["ברוכה הבאה וקבלה", day(0)]] }),
   mk("מיכל ישראלי", "ירושלים", "מאוחדת", 98, { ...paid, log: [["ברוכה הבאה וקבלה", day(-1)]] }),
   mk("רבקה כהן-דוגמה", "אלעד", "מכבי", 104, { paid: "העברה בנקאית", log: [["ברוכה הבאה וקבלה", day(0)]] }),
   mk("נועה הלוי", "ירושלים", "מאוחדת", 55, kit(12)),
@@ -68,10 +68,10 @@ const by = (id) => C.find((c) => c.id === +id);
 const isCourse = (c) => c.tags.includes(COURSE);
 
 const STAGES = {
-  new: ["חדשה", "is-new"], paid: ["שילמה", "is-warn"], learn: ["הערכה אצלה", ""], meet: ["נקבע מפגש", "is-live"],
+  paid: ["לשלוח ערכה", "is-warn"], learn: ["הערכה אצלה", ""], meet: ["נקבע מפגש", "is-live"],
   after: ["מחכים לדיסק", ""], late: ["הדיסק באיחור", "is-bad"], done: ["סיימה", ""], stop: ["נעצרה", ""],
 };
-const stage = (c) => !isCourse(c) ? null : c.stop ? "stop" : !c.paid ? "new" : !c.kit ? "paid" : !c.met ? (c.meeting ? "meet" : "learn") : c.back ? "done" : diff(c.ret) < 0 ? "late" : "after";
+const stage = (c) => !isCourse(c) ? null : c.stop ? "stop" : !c.kit ? "paid" : !c.met ? (c.meeting ? "meet" : "learn") : c.back ? "done" : diff(c.ret) < 0 ? "late" : "after";
 const pill = (c) => { const s = STAGES[stage(c)]; return s ? `<span class="pn-pill ${s[1]}">${s[0]}</span>` : `<span class="pn-pill">שירות</span>`; };
 const freeDiscs = () => Array.from({ length: 150 }, (_, i) => i + 1).filter((n) => discState(n).k === "free");
 function discState(n) {
@@ -106,8 +106,7 @@ const sent = (c, what) => c.log.unshift([what, T0]);
 /* ---- קבוצות "מה מחכה היום" ---- */
 const active = (c) => isCourse(c) && !c.stop;
 const GROUPS = [
-  { k: "new", h: "חדשות, עוד לא נרשמו", sub: "קיבלו את טופס ההרשמה, ועוד לא מילאו ושילמו.", is: (c) => stage(c) === "new" && !c.again, info: (c) => `הטופס נשלח ${ago(c.log[0]?.[1])}`, m: 1, log: "טופס ההרשמה, שוב", btn: "לשלוח שוב את הטופס", call: 1, done: (c) => (c.again = true) },
-  { k: "kit", h: "לשלוח ערכה", sub: "שילמו, ומחכות לערכה.", is: (c) => stage(c) === "paid", info: (c) => `${c.street}, ${c.city} · ${c.phone}`, each: (c) => `<button class="pn-btn main-btn" data-act="kit" data-id="${c.id}">הערכה נשלחה</button>` },
+  { k: "kit", h: "לשלוח ערכה", sub: "נרשמו ושילמו, ומחכות לערכה.", is: (c) => stage(c) === "paid", info: (c) => `${c.street}, ${c.city} · ${c.phone}`, each: (c) => `<button class="pn-btn main-btn" data-act="kit" data-id="${c.id}">הערכה נשלחה</button>` },
   { k: "meet", h: "לקבוע מפגש", sub: "הגיעו לשבוע 32, ועוד לא קבעו מפגש סיכום.", is: (c) => stage(c) === "learn" && week(c) >= 32 && !c.invited, info: (c) => `שבוע ${week(c)} · תאריך משוער ${full(c.due)}` },
   { k: "after", h: "אחרי המפגש", sub: "המפגש היה. לוחצים \"התקיים\" ומאשרים את מייל הסיכום.", is: (c) => stage(c) === "meet" && diff(c.meeting.d) < 0, info: (c) => `המפגש היה ביום ${DAYS[c.meeting.d.getDay()]}, ${dm(c.meeting.d)} בשעה ${hr(c.meeting.h)}${c.kupa === "מאוחדת" ? " · מאוחדת, יצורף אישור" : ""}`, each: (c) => `<button class="pn-btn main-btn" data-act="met" data-id="${c.id}">התקיים</button>` },
   { k: "remind", h: "להזכיר החזרה", sub: "הדיסק צריך לחזור בשבוע הקרוב.", is: (c) => stage(c) === "after" && diff(c.ret) <= 7 && !c.reminded, info: (c) => `דיסק ${c.disc} · להחזיר עד ${full(c.ret)}`, m: 8, log: "תזכורת להחזרת הדיסק", btn: "לשלוח תזכורת", done: (c) => (c.reminded = true) },
@@ -136,7 +135,7 @@ function today() {
 const head = (h, sub, act = "") => `<div class="pn-head"><div><h1>${h}</h1><p class="pn-head__sub">${sub}</p></div><div class="pn-head__do">${act}</div></div>`;
 
 /* ---- רשימת הלקוחות ---- */
-const STAGE_F = [["active", "פעילות"], ["new", "חדשות"], ["paid", "שילמו"], ["learn", "הערכה אצלן"], ["meet", "נקבע מפגש"], ["after", "מחכים לדיסק"], ["done", "סיימו"], ["stop", "נעצרו"], ["all", "כולן"]];
+const STAGE_F = [["active", "פעילות"], ["paid", "לשלוח ערכה"], ["learn", "הערכה אצלן"], ["meet", "נקבע מפגש"], ["after", "מחכים לדיסק"], ["done", "סיימו"], ["stop", "נעצרו"], ["all", "כולן"]];
 function people() {
   const q = ui.q.trim();
   const l = C.filter((c) => {
@@ -159,10 +158,9 @@ function client(id) {
   const c = by(id);
   if (!c) return head("הכרטיס לא נמצא", "") + `<a class="pn-btn" href="#/clients">לכל הלקוחות</a>`;
   const course = isCourse(c), s = stage(c), b = (act, t, k = "pn-btn--ghost") => `<button class="pn-btn ${k}" data-act="${act}" data-id="${c.id}">${t}</button>`;
-  const st = [["נרשמה ושילמה", c.paid, "הרשמה ותשלום"], ["הערכה נשלחה", c.kit, "שליחת ערכה"], ["נקבע מפגש", c.meeting || c.met, "קביעת מפגש"], ["המפגש התקיים", c.met, "מפגש סיכום"], [c.lostDisc ? "הדיסק לא חזר" : "הדיסק חזר", c.back, "החזרת הדיסק"]];
+  const st = [["נרשמה ושילמה", true, ""], ["הערכה נשלחה", c.kit, "שליחת ערכה"], ["נקבע מפגש", c.meeting || c.met, "קביעת מפגש"], ["המפגש התקיים", c.met, "מפגש סיכום"], [c.lostDisc ? "הדיסק לא חזר" : "הדיסק חזר", c.back, "החזרת הדיסק"]];
   const now = c.stop ? -1 : st.findIndex(([, v]) => !v);
   const next = !course ? "" : {
-    new: ["מחכים שתמלא את הטופס ותשלם", b("transfer", "שילמה בהעברה") + b("phonepay", "תשלום בטלפון")],
     paid: ["לשלוח לה ערכה", b("kit", "הערכה נשלחה", "main-btn")],
     learn: [c.invited ? "קיבלה הזמנה, ועוד לא בחרה שעה" : week(c) >= 32 ? "לקבוע איתה מפגש" : `לומדת. ההזמנה למפגש בשבוע 32, עכשיו היא בשבוע ${week(c)}`, b("setmeet", "לקבוע מפגש ידנית")],
     meet: [c.meeting && `מפגש ביום ${DAYS[c.meeting.d.getDay()]}, ${dm(c.meeting.d)} בשעה ${hr(c.meeting.h)}, ${c.meeting.how}`, b("met", "התקיים", "main-btn") + b("setmeet", "לשנות מועד")],
@@ -246,9 +244,10 @@ const field = (n, l, v = "", type = "text", req = "") => `<label class="pn-field
 const select = (n, l, opts, v) => `<label class="pn-field"><span class="pn-label">${l}</span><select class="pn-input" name="${n}">${opts.map((o) => { const [k, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(k)}" ${String(k) === String(v) ? "selected" : ""}>${esc(t)}</option>`; }).join("")}</select></label>`;
 const discPick = (l) => select("disc", l, freeDiscs().map((n) => [n, `דיסק ${n}`]));
 const live = (fn) => { const f = $("#dlg form"), up = () => ($("#live").innerHTML = fn(Object.fromEntries(new FormData(f)))); f.addEventListener("input", up); up(); };
-const form = (c) => `<div class="two">${field("name", "שם מלא, כמו בקופה", c.name, "text", "required")}${field("phone", "טלפון", c.phone, "tel")}${field("phone2", "טלפון נוסף", c.phone2, "tel")}${field("email", "מייל", c.email, "email")}${field("street", "רחוב ומספר", c.street)}${field("city", "עיר", c.city)}${select("kupa", "קופת חולים", ["", ...KUPOT], c.kupa)}${field("due", "תאריך לידה משוער", c.due ? iso(c.due) : "", "date")}${field("from", "איך הגיעה", c.from)}</div><fieldset style="border:0;padding:0;margin:0"><legend class="pn-label">קורס או שירות</legend>${TAGS.map((t) => `<label class="pn-check" style="margin-inline-end:16px"><input type="checkbox" name="t:${t}" ${c.tags.includes(t) ? "checked" : ""}> ${t}</label>`).join("")}</fieldset>`;
+const form = (c) => `<div class="two">${field("name", "שם מלא, כמו בקופה", c.name, "text", "required")}${field("phone", "טלפון", c.phone, "tel")}${field("phone2", "טלפון נוסף", c.phone2, "tel")}${field("email", "מייל", c.email, "email")}${field("street", "רחוב ומספר", c.street)}${field("city", "עיר", c.city)}${select("kupa", "קופת חולים", ["", ...KUPOT], c.kupa)}${field("due", "תאריך לידה משוער", c.due ? iso(c.due) : "", "date")}${field("from", "איך הגיעה", c.from)}${select("pay", "איך שילמה על הקורס", ["אשראי", "העברה בנקאית"], c.paid)}</div><fieldset style="border:0;padding:0;margin:0"><legend class="pn-label">קורס או שירות</legend>${TAGS.map((t) => `<label class="pn-check" style="margin-inline-end:16px"><input type="checkbox" name="t:${t}" ${c.tags.includes(t) ? "checked" : ""}> ${t}</label>`).join("")}</fieldset>`;
 function save(c, f) {
   for (const k of ["name", "phone", "phone2", "email", "street", "city", "kupa", "from"]) c[k] = f[k].trim();
+  c.paid = f.pay;
   const due = f.due ? fromIso(f.due) : null;
   if (+due !== +c.due) { c.due = due; c.ret = due && plusMonth(due); }
   c.tags = TAGS.filter((t) => f["t:" + t]);
@@ -265,13 +264,11 @@ const ACT = {
   write() { toast("בפאנל האמיתי ייפתח מייל חדש אליה"); },
   ask(c) { toast(`בפאנל האמיתי ייפתח במייל השרשור "השאלות של ${c.name}"`); },
   sumit() { toast("בפאנל האמיתי ייפתח הכרטיס שלה ב-SUMIT"); },
-  copy() { const l = inGroup(GROUPS[1]); navigator.clipboard?.writeText(l.map((c) => `${c.name}, ${c.street}, ${c.city}, ${c.phone}`).join("\n")).then(() => toast(`הועתקו ${l.length} כתובות`), () => toast("הדפדפן חסם את ההעתקה")); },
+  copy() { const l = inGroup(GROUPS.find((g) => g.k === "kit")); navigator.clipboard?.writeText(l.map((c) => `${c.name}, ${c.street}, ${c.city}, ${c.phone}`).join("\n")).then(() => toast(`הועתקו ${l.length} כתובות`), () => toast("הדפדפן חסם את ההעתקה")); },
   read(c, d) { dialog("המייל שיישלח", mail(+d.m, c, { hours: freeSlots().map(slotText).join("\n") || undefined })); },
   send(_, d) { const g = GROUPS.find((x) => x.k === d.k), l = inGroup(g).filter((c) => !ui.off.has(g.k + c.id)); l.forEach((c) => { sent(c, g.log); g.done(c); }); draw(); toast(`נשלח ${many(l.length)} (בהדמיה בלבד)`); },
-  add() { const c = mk("", "", "", null, { street: "", phone: "", email: "", from: "", tags: [COURSE] }); dialog("לקוחה חדשה", form(c), "לשמור", (f) => { save(c, f); C.unshift(c); location.hash = "#/client/" + c.id; toast("הכרטיס נפתח"); }); },
+  add() { const c = mk("", "", "", null, { street: "", phone: "", email: "", from: "", tags: [COURSE] }); dialog("לקוחה חדשה", `<p style="margin:0 0 14px">מי ששילמה בקישור נכנסת לכאן לבד. מוסיפים ידנית רק מי ששילמה בטלפון או בהעברה, או לקוחה של שירות אחר.</p>` + form(c), "לשמור", (f) => { save(c, f); if (isCourse(c)) sent(c, "ברוכה הבאה וקבלה"); C.unshift(c); location.hash = "#/client/" + c.id; toast("הכרטיס נפתח"); }); },
   edit(c) { dialog("עריכת הפרטים", form(c), "לשמור", (f) => { save(c, f); toast("הפרטים נשמרו"); }); },
-  transfer(c) { dialog("שילמה בהעברה", `<p>${esc(c.name)} שילמה 1,665 ₪ בהעברה בנקאית?</p><p>אחרי האישור יוצאים אליה לבד הקבלה ומייל "ברוכה הבאה".</p>`, "כן, שילמה", () => { c.paid = "העברה בנקאית"; sent(c, "ברוכה הבאה וקבלה"); toast("סומן ששילמה"); }); },
-  phonepay(c) { dialog("תשלום בטלפון", `<p>את פרטי הכרטיס מקלידים רק ב-SUMIT, ואף פעם לא כאן.</p><p>כשהתשלום עובר, הכרטיס של ${esc(c.name)} מתעדכן לבד.</p>`, "לפתוח ב-SUMIT", () => { c.paid = "אשראי בטלפון"; sent(c, "ברוכה הבאה וקבלה"); toast("בהדמיה: התשלום עבר, והכרטיס התעדכן"); }); },
   kit(c) {
     if (!c.ret) return toast("חסר תאריך לידה משוער. ממלאים אותו בפרטים");
     dialog(`הערכה נשלחה אל ${esc(c.name)}`, `<div class="two">${discPick("מספר הדיסק")}${select("how", "איך נשלחה", ["שליח", "דואר שליחים"])}${field("ret", "להחזיר עד", iso(c.ret), "date", "required")}${field("track", "מספר מעקב, אם יש")}</div><p style="margin:0">יחד עם ההנחיות יוצא גם המייל "השאלות של ${esc(c.name)}".</p><div id="live"></div>`, "לסמן ולשלוח את ההנחיות", (f) => {
