@@ -14,8 +14,8 @@ const T0 = new Date(); T0.setHours(0, 0, 0, 0);
 const day = (n, from = T0) => { const d = new Date(from); d.setDate(d.getDate() + n); return d; };
 const diff = (d) => Math.round((d - T0) / 864e5);
 const DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
-const dm = (d) => `${d.getDate()}.${d.getMonth() + 1}`;
-const full = (d) => `${dm(d)}.${d.getFullYear()}`;
+const dm = (d) => !d ? "" : `${d.getDate()}.${d.getMonth() + 1}`;
+const full = (d) => !d ? "" : `${dm(d)}.${d.getFullYear()}`;
 const heb = (d) => new Intl.DateTimeFormat("he-u-ca-hebrew-nu-hebr", { day: "numeric", month: "long" }).format(d);
 const hr = (h) => `${h}:00`;
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -106,7 +106,7 @@ const sent = (c, what) => c.log.unshift([what, T0]);
 /* ---- קבוצות "מה מחכה היום" ---- */
 const active = (c) => isCourse(c) && !c.stop;
 const GROUPS = [
-  { k: "kit", h: "לשלוח ערכה", sub: "נרשמו ושילמו, ומחכות לערכה.", is: (c) => stage(c) === "paid", info: (c) => `${c.street}, ${c.city} · ${c.phone}`, each: (c) => `<button class="pn-btn main-btn" data-act="kit" data-id="${c.id}">הערכה נשלחה</button>` },
+  { k: "kit", h: "לשלוח ערכה", sub: "נרשמו ושילמו, ומחכות לערכה.", is: (c) => stage(c) === "paid", info: (c) => [c.street, c.city, c.phone].filter(Boolean).join(", ") || "חסרים כתובת וטלפון", each: (c) => `<button class="pn-btn main-btn" data-act="kit" data-id="${c.id}">הערכה נשלחה</button>` },
   { k: "meet", h: "לקבוע מפגש", sub: "הגיעו לשבוע 32, ועוד לא קבעו מפגש סיכום.", is: (c) => stage(c) === "learn" && week(c) >= 32 && !c.invited, info: (c) => `שבוע ${week(c)} · תאריך משוער ${full(c.due)}` },
   { k: "after", h: "אחרי המפגש", sub: "המפגש היה. לוחצים \"התקיים\" ומאשרים את מייל הסיכום.", is: (c) => stage(c) === "meet" && diff(c.meeting.d) < 0, info: (c) => `המפגש היה ביום ${DAYS[c.meeting.d.getDay()]}, ${dm(c.meeting.d)} בשעה ${hr(c.meeting.h)}${c.kupa === "מאוחדת" ? " · מאוחדת, יצורף אישור" : ""}`, each: (c) => `<button class="pn-btn main-btn" data-act="met" data-id="${c.id}">התקיים</button>` },
   { k: "remind", h: "להזכיר החזרה", sub: "הדיסק צריך לחזור בשבוע הקרוב.", is: (c) => stage(c) === "after" && diff(c.ret) <= 7 && !c.reminded, info: (c) => `דיסק ${c.disc} · להחזיר עד ${full(c.ret)}`, m: 8, log: "תזכורת להחזרת הדיסק", btn: "לשלוח תזכורת", done: (c) => (c.reminded = true) },
